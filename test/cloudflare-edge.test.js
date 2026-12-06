@@ -38,3 +38,50 @@ test("the worker only serves its configured public hostname and a Render origin"
     {...config,CLINICOS_RENDER_ORIGIN:"http://untrusted.example"})).status,503);
   assert.equal(outbound.mock.callCount(),0);
 });
+
+test("a successful-status Render loading page becomes a ClinicOS loader",async t=>{
+  const loading=new ReadableStream({start(controller){
+    const encoder=new TextEncoder();
+    controller.enqueue(encoder.encode("<!doctype html><html><head><tit"));
+    controller.enqueue(encoder.encode("le>Render - Application loading</title></head></html>"));
+    controller.close();
+  }});
+  t.mock.method(globalThis,"fetch",async()=>new Response(loading,{headers:{"content-type":"text/html"}}));
+  const result=await edge.fetch(new Request("https://"+config.CLINICOS_PUBLIC_HOST+"/sign-in?from=home",{
+    headers:{"sec-fetch-mode":"navigate","accept":"text/html"},
+  }),config);
+  const body=await result.text();
+  assert.equal(result.status,503);
+  assert.equal(result.headers.get("cache-control"),"private, no-store");
+  assert.match(body,/Opening ClinicOS/);
+  assert.match(body,/\/api\/healthz/);
+  assert.doesNotMatch(body,/Render - Application loading/);
+});
+
+test("the worker returns a retryable JSON error without replaying API writes",async t=>{
+  const origin=t.mock.method(globalThis,"fetch",async()=>new Response("<title>Render - Application loading</title>",{
+    status:503,headers:{"content-type":"text/html","x-render-routing":"hibernate-wake-error"},
+  }));
+  const result=await edge.fetch(new Request("https://"+config.CLINICOS_PUBLIC_HOST+"/api/clinic",{
+    method:"POST",body:"{}",headers:{"accept":"application/json"},
+  }),config);
+  assert.equal(result.status,503);
+  assert.equal(result.headers.get("retry-after"),"5");
+  assert.match(result.headers.get("content-type"),/^application\/json/);
+  assert.match((await result.json()).error,/Try again/);
+  assert.equal(origin.mock.callCount(),1);
+});
+
+test("the worker preserves warm sign-in pages and ClinicOS health responses",async t=>{
+  const page="<!doctype html><head><title>ClinicOS</title></head><body>Sign in</body>";
+  const origin=t.mock.method(globalThis,"fetch",async url=>url.pathname==="/api/healthz"
+    ?Response.json({status:"ready"})
+    :new Response(page,{headers:{"content-type":"text/html","set-cookie":"fixture=1; Secure; HttpOnly"}}));
+  const host="https://"+config.CLINICOS_PUBLIC_HOST;
+  const pageResponse=await edge.fetch(new Request(host+"/sign-in",{headers:{accept:"text/html"}}),config);
+  assert.equal(await pageResponse.text(),page);
+  assert.equal(pageResponse.headers.get("set-cookie"),"fixture=1; Secure; HttpOnly");
+  const health=await edge.fetch(new Request(host+"/api/healthz"),config);
+  assert.deepEqual(await health.json(),{status:"ready"});
+  assert.equal(origin.mock.callCount(),2);
+});
