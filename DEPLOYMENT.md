@@ -20,6 +20,8 @@ For the `evolixstudios.workers.dev` account subdomain, set `CLINICOS_DOMAIN=evol
 
 Deploy `deploy/cloudflare/worker.mjs` as Workers named `clinicos`, `app`, and `admin`. Each Worker needs its own `CLINICOS_PUBLIC_HOST` (its hostname), `CLINICOS_RENDER_ORIGIN` (the HTTPS `onrender.com` origin), and the same `CLINICOS_EDGE_KEY` as Render. The key must contain at least 32 characters. Each patient website on `workers.dev` needs a Worker named for its clinic slug. Verify direct Render requests receive 404 for the workspace while health checks succeed, then verify each public host with a fictional account.
 
+When Render wakes from idle, the Worker serves the ClinicOS loading screen directly. The browser checks the same hostname's `/api/healthz` and reloads the requested page when the database is ready. Requests that expect JSON get a retryable 503 during startup. Deploy the Worker code itself to update this screen.
+
 Free Render compute and `workers.dev` support a hosted evaluation. Provide an always-on web service, a Redis-compatible store, the notification worker, and configured providers before accepting live appointments with SMS verification or promising timed reminders.
 
 ## Legacy SQLite production installation

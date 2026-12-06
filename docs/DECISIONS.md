@@ -90,3 +90,5 @@
 
 - The Workers URL setup preserves the existing host-based tenant model. Each Worker forwards to a single Render origin using a shared secret. This keeps staff sign-in, platform administration and patient websites on separate hostnames without a custom DNS zone.
 
+- Cloudflare serves the startup screen inline so it can load without any origin assets. Readiness checks begin when a visitor sees that screen and end after two minutes. Only the original page navigation resumes automatically. API callers decide whether to retry their requests.
+

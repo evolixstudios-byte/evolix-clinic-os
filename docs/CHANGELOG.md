@@ -3,6 +3,7 @@
 ## Hosted deployment
 
 - Added a Cloudflare Workers gateway for Render-backed ClinicOS installs, secure cookies on public sign-in hosts, and a PostgreSQL readiness check for Render.
+- Added a ClinicOS startup screen that replaces the hosting splash page and opens the requested page automatically when the server is ready.
 
 ## Clinic workflow cases
 
