@@ -1,5 +1,9 @@
 # ClinicOS changelog
 
+## Hosted deployment
+
+- Added a Cloudflare Workers gateway for Render-backed ClinicOS installs, secure cookies on public sign-in hosts, and a PostgreSQL readiness check for Render.
+
 ## Clinic workflow cases
 
 - Added fictional general OPD, dental and physiotherapy browser walkthroughs with a repeatable case guide.

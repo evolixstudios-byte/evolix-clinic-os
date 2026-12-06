@@ -6,7 +6,7 @@ export function classifyHost(host: string | null) {
   const base=process.env.CLINICOS_DOMAIN ?? "localhost";
   if (name==="admin."+base) return "platform";
   if (name==="app."+base) return "workspace";
-  if (["localhost","127.0.0.1",base].includes(name)) return "gateway";
+  if (["localhost","127.0.0.1",base].includes(name)||name===URL.parse(process.env.CLINICOS_GATEWAY_ORIGIN??"")?.hostname) return "gateway";
   return "site";
 }
 export const dashboardOrigin=()=>process.env.CLINICOS_APP_ORIGIN ?? "http://app.localhost:3040";

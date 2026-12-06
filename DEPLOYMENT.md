@@ -6,6 +6,22 @@ For the current Next.js application, configure an independent `.env.clinicos` on
 
 Initialize the platform owner, create each customer clinic, and let the owner enter services, prices, locations, and clinician hours. New websites remain private until the owner publishes. Run the notification worker when enabling live reminders and connect each clinic's payment account before accepting online payments.
 
+### Render and Neon behind a Cloudflare Workers URL
+
+Prepare a dedicated Neon database. Use the direct, TLS-enabled Neon owner connection for `pnpm clinicos:db` and the platform-owner bootstrap. The migration creates the restricted `clinicos_app` role in SQL. Use that role for `CLINICOS_DATABASE_URL` on Render and keep the Neon owner credentials outside the running web service.
+
+Connect the GitHub repository to a Render **Web Service**. Select Docker, set the Dockerfile path to `./Dockerfile.clinicos`, set `PORT` to `3040`, and set the health check path to `/api/healthz`. Store `AUTH_SECRET`, `CLINICOS_EDGE_KEY`, `CLINICOS_DATABASE_URL`, and `CLINICOS_PHONE_SECRET` as Render environment secrets. Leave `AUTH_URL` unset so platform and staff sessions use their respective public hostnames. Set `AUTH_TRUST_HOST=true` and `CLINICOS_INTERNAL_ORIGIN=http://127.0.0.1:3040`.
+
+For the `evolixstudios.workers.dev` account subdomain, set `CLINICOS_DOMAIN=evolixstudios.workers.dev` on Render and configure the three public origins.
+
+- `CLINICOS_GATEWAY_ORIGIN=https://clinicos.evolixstudios.workers.dev`
+- `CLINICOS_APP_ORIGIN=https://app.evolixstudios.workers.dev`
+- `CLINICOS_ADMIN_ORIGIN=https://admin.evolixstudios.workers.dev`
+
+Deploy `deploy/cloudflare/worker.mjs` as Workers named `clinicos`, `app`, and `admin`. Each Worker needs its own `CLINICOS_PUBLIC_HOST` (its hostname), `CLINICOS_RENDER_ORIGIN` (the HTTPS `onrender.com` origin), and the same `CLINICOS_EDGE_KEY` as Render. The key must contain at least 32 characters. Each patient website on `workers.dev` needs a Worker named for its clinic slug. Verify direct Render requests receive 404 for the workspace while health checks succeed, then verify each public host with a fictional account.
+
+Free Render compute and `workers.dev` support a hosted evaluation. Provide an always-on web service, a Redis-compatible store, the notification worker, and configured providers before accepting live appointments with SMS verification or promising timed reminders.
+
 ## Legacy SQLite production installation
 
 The retained Express and SQLite application runs separately. Its deployment and data migration are described below.

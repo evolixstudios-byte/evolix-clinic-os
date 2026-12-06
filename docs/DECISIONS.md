@@ -86,5 +86,7 @@
 
 ## Hosted source repository
 
-- The private repository carries application source, migrations, deployment templates, and automated tests. Runtime configuration, clinic records, local walkthrough output, and the legacy clinic’s supplied portrait and hero image stay outside Git. Legacy installations can supply those files locally.
+- The GitHub repository carries application source, migrations, deployment templates, and automated tests. Runtime configuration, clinic records, local walkthrough output, and the legacy clinic’s supplied portrait and hero image stay outside Git. Legacy installations can supply those files locally.
+
+- The Workers URL setup preserves the existing host-based tenant model. Each Worker forwards to a single Render origin using a shared secret. This keeps staff sign-in, platform administration and patient websites on separate hostnames without a custom DNS zone.
 
