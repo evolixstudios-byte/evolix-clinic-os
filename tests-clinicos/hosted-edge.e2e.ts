@@ -12,15 +12,16 @@ test("Render origin serves readiness and routes only authenticated Cloudflare re
   const origin="http://127.0.0.1:"+port;
   const edgeDomain="evolixstudios.workers.dev";
   const host="app."+edgeDomain;
-  const trusted={"x-clinicos-edge-key":key,"x-clinicos-edge-host":host};
-  const child=spawn(process.execPath,[next,"start","--hostname","127.0.0.1","--port",String(port)],{
+  const ingress={"x-forwarded-proto":"https"};
+  const trusted={...ingress,"x-clinicos-edge-key":key,"x-clinicos-edge-host":host};
+  const child=spawn(process.execPath,[next,"start","--hostname","0.0.0.0","--port",String(port)],{
     cwd:appPath,stdio:"ignore",env:{...process.env,CLINICOS_EDGE_KEY:key,CLINICOS_DOMAIN:edgeDomain,
       CLINICOS_INTERNAL_ORIGIN:origin,CLINICOS_APP_ORIGIN:"https://"+host,
       CLINICOS_ADMIN_ORIGIN:"https://admin."+edgeDomain,CLINICOS_GATEWAY_ORIGIN:"https://clinicos."+edgeDomain,AUTH_URL:""},
   });
   try{
     await expect.poll(async()=>fetch(origin+"/api/healthz").then(response=>response.status).catch(()=>0),{timeout:30000}).toBe(200);
-    expect((await fetch(origin+"/sign-in")).status).toBe(404);
+    expect((await fetch(origin+"/sign-in",{headers:ingress})).status).toBe(404);
     const view=await fetch(origin+"/sign-in",{headers:trusted});
     expect(view.status).toBe(200);
     expect(await view.text()).toContain("Your clinic, in one place.");
