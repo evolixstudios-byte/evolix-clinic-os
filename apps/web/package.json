@@ -1,0 +1,26 @@
+{
+  "name": "@clinicos/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3040",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3040"
+  },
+  "dependencies": {
+    "@clinicos/core": "workspace:*",
+    "@clinicos/db": "workspace:*",
+    "@clinicos/packs": "workspace:*",
+    "@radix-ui/react-slot": "^1.2.3",
+    "class-variance-authority": "^0.7.1",
+    "lucide-react": "^0.548.0",
+    "next": "16.5.0",
+    "next-auth": "5.0.0-beta.32",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/postcss": "^4.1.0"
+  }
+}

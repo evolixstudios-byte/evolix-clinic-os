@@ -1,0 +1,6 @@
+services:
+  app:
+    environment:
+      TENANT_CHANNELS_FILE: /run/evolix/tenant-channels.json
+    volumes:
+      - ./tenant-channels.json:/run/evolix/tenant-channels.json:ro

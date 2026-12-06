@@ -1,0 +1,122 @@
+import {expect,test} from "@playwright/test";
+
+const app="http://app.localhost:3041";
+const subdomain="http://city-care.localhost:3041";
+const host="www.website-demo.example";
+const custom="http://"+host+":3041";
+const headline="Care close to home";
+const proof="output/clinicos-website/";
+
+test("owner edits a draft, previews it, publishes and connects a verified domain",async({browser,request})=>{
+  const owner=await browser.newPage({viewport:{width:1440,height:1000}});
+  const patient=await browser.newPage({viewport:{width:390,height:844}});
+  for(const page of [owner,patient])await page.route("https://media.clinicos.test/reception.webp",route=>
+    route.fulfill({path:"design/stitch/reference-clinic-reception-768.webp",contentType:"image/webp"}));
+  await owner.goto(app+"/sign-in");
+  await owner.getByLabel("Email address").fill("owner@city-care.clinicos.test");
+  await owner.getByLabel("Password",{exact:true}).fill(process.env.CLINICOS_TEST_PASSWORD!);
+  await owner.getByRole("button",{name:"Sign in",exact:true}).click();
+  await owner.getByRole("link",{name:"Website",exact:true}).click();
+  await expect(owner.getByRole("heading",{name:"Site editor",exact:true})).toBeVisible();
+  await owner.screenshot({path:"output/clinicos-stitch/10-website-manager-desktop.png"});
+  const initialVersion=Number((await owner.getByText(/^Published version \d+$/).innerText()).split(" ").at(-1));
+  const websiteUrl=owner.url();
+  const clinicId=new URL(websiteUrl).pathname.split("/")[1];
+  await patient.goto(subdomain);
+  const original=await patient.getByRole("heading",{level:1}).innerText();
+  const tls=(hostname:string)=>request.get("http://127.0.0.1:3041/api/internal/tls-allowed?domain="+hostname);
+  expect((await tls(host)).status()).toBe(403);
+  expect((await tls("city-care.localhost")).status()).toBe(204);
+
+  await owner.getByLabel("Headline",{exact:true}).fill(headline);
+  await owner.getByRole("combobox",{name:"Theme",exact:true}).selectOption("modern-care");
+  await owner.getByLabel("Hero image URL",{exact:true}).fill("https://media.clinicos.test/reception.webp");
+  await owner.getByLabel("Hero image description").fill("Reception at City Care");
+  await owner.getByRole("combobox",{name:"New section"}).selectOption("faq_accordion");
+  await owner.getByRole("button",{name:"Add section",exact:true}).click();
+  await owner.getByRole("checkbox",{name:"Show Services",exact:true}).uncheck();
+  await owner.getByRole("button",{name:"Move Questions and answers up",exact:true}).click();
+  await owner.getByText("Edit Questions and answers",{exact:true}).click();
+  await owner.getByLabel("Questions and answers heading",{exact:true}).fill("Before your first appointment");
+  await owner.getByRole("button",{name:"Add question",exact:true}).click();
+  await owner.getByLabel("Question 1",{exact:true}).fill("Can I book online?");
+  await owner.getByLabel("Answer 1",{exact:true}).fill("Use Book appointment to choose an available time.");
+  await owner.getByText("Search result settings",{exact:true}).click();
+  await owner.getByLabel("Search page title",{exact:true}).fill("City Care | Clinic appointments");
+  await owner.getByLabel("Search description",{exact:true}).fill("Find a consultation time at City Care.");
+  await owner.getByRole("button",{name:"Preview draft",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Website update"})).toHaveText("Draft saved.");
+  await owner.getByRole("button",{name:"Phone",exact:true}).click();
+  const frame=owner.frameLocator('iframe[title="Private website draft preview"]');
+  await expect(frame.getByRole("heading",{name:headline,level:1})).toBeVisible();
+  await expect(frame.getByRole("heading",{name:"Before your first appointment"})).toBeVisible();
+  await expect(frame.getByRole("heading",{name:"Services",exact:true})).toHaveCount(0);
+  await owner.locator(".site-preview-panel").screenshot({path:proof+"02-phone-draft-preview.png"});
+  await owner.getByRole("button",{name:"Desktop",exact:true}).click();
+  await owner.locator(".website-studio").scrollIntoViewIfNeeded();
+  await owner.screenshot({path:proof+"01-owner-editor.png"});
+  await patient.reload();
+  await expect(patient.getByRole("heading",{name:original,level:1})).toBeVisible();
+  await expect(patient.getByRole("heading",{name:headline,level:1})).toHaveCount(0);
+
+  const anonymous=await browser.newPage();
+  await anonymous.goto(app+"/"+clinicId+"/site-preview");
+  await expect(anonymous.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
+  const previewPolicy=await owner.evaluate(async id=>(await fetch("/"+id+"/site-preview")).headers.get("cache-control"),clinicId);
+  expect(previewPolicy).toContain("no-store");
+  await owner.getByRole("button",{name:"Publish changes",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Website update"})).toHaveText("Version "+(initialVersion+1)+" published.");
+  await patient.reload();
+  await expect(patient.getByRole("heading",{name:headline,level:1})).toBeVisible();
+  expect(await patient.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await expect(patient).toHaveTitle("City Care | Clinic appointments");
+  await expect(patient.getByRole("heading",{name:"Dr. Riya Mehta",exact:true})).toBeVisible();
+  expect(await patient.locator("main section").evaluateAll(nodes=>nodes.map(node=>node.textContent)).then(items=>items.findIndex(item=>item?.includes("Before your first appointment")))).toBeLessThan(5);
+  await patient.screenshot({path:proof+"03-published-subdomain.png",fullPage:true});
+
+  await owner.getByLabel("Custom domain",{exact:true}).fill(host);
+  await owner.getByRole("button",{name:"Connect domain",exact:true}).click();
+  const dns=owner.getByRole("article",{name:"DNS instructions for "+host});
+  await expect(dns.getByText("Waiting for DNS",{exact:true})).toBeVisible();
+  await dns.screenshot({path:proof+"04-custom-domain-dns.png"});
+  await dns.getByRole("button",{name:"Verify DNS",exact:true}).click();
+  await expect(owner.getByRole("alert",{name:"Domain update"})).toContainText("Ownership TXT is missing");
+  expect((await tls(host)).status()).toBe(403);
+  const token=await dns.locator("code").filter({hasText:/^clinicos-verification=/}).innerText();
+  async function updateDns(target:string){
+    const result=await request.post("http://127.0.0.1:56384/",{data:{ownership:token,target},
+      headers:{authorization:"Bearer "+process.env.CLINICOS_TEST_DNS_TOKEN!}});
+    expect(result.status()).toBe(204);
+  }
+  await updateDns("wrong.localhost");
+  await dns.getByRole("button",{name:"Verify DNS",exact:true}).click();
+  await expect(owner.getByRole("alert",{name:"Domain update"})).toContainText("Ownership TXT found. Routing does not point");
+  expect((await tls(host)).status()).toBe(403);
+  await updateDns("sites.localhost");
+  await dns.getByRole("button",{name:"Verify DNS",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Domain update"})).toHaveText("Domain verified and connected.");
+  expect((await tls(host)).status()).toBe(204);
+  await owner.getByRole("button",{name:"Set "+host+" as primary",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Domain update"})).toHaveText("Primary website address updated.");
+  const domains=owner.getByRole("region",{name:"Website addresses"});
+  await expect(domains.getByRole("listitem").filter({hasText:host}).getByText("Primary address",{exact:true})).toBeVisible();
+  await domains.screenshot({path:proof+"05-verified-domain.png"});
+  await patient.goto(custom);
+  await expect(patient.getByRole("heading",{name:headline,level:1})).toBeVisible();
+  await expect(patient.locator('link[rel="canonical"]')).toHaveAttribute("href",custom+"/");
+  await expect(patient.getByRole("banner").getByRole("link",{name:"Patient portal"})).toHaveAttribute("href",app+"/portal/city-care");
+  await patient.screenshot({path:proof+"06-custom-domain-site.png",fullPage:true});
+  await patient.goto(custom+"/book");
+  await expect(patient.getByRole("heading",{name:"Book an appointment",level:1})).toBeVisible();
+
+  await owner.getByText("Version history",{exact:true}).click();
+  await owner.getByRole("button",{name:"Load version "+initialVersion+" into draft",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Website update"})).toHaveText("Version "+initialVersion+" loaded into the draft.");
+  await expect(frame.getByRole("heading",{name:original,level:1})).toBeVisible();
+  await patient.goto(custom);
+  await expect(patient.getByRole("heading",{name:headline,level:1})).toBeVisible();
+  await owner.getByRole("button",{name:"Publish changes",exact:true}).click();
+  await expect(owner.getByRole("status",{name:"Website update"})).toHaveText("Version "+(initialVersion+2)+" published.");
+  await patient.reload();
+  await expect(patient.getByRole("heading",{name:original,level:1})).toBeVisible();
+});

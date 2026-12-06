@@ -1,0 +1,10 @@
+{
+  "name": "@clinicos/notifications",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@clinicos/db": "workspace:*",
+    "bullmq": "6.7.12",
+    "ioredis": "^5.11.1"
+  }
+}

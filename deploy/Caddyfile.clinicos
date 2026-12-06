@@ -1,0 +1,31 @@
+{
+	email {$CLINICOS_ACME_EMAIL}
+	servers {
+		strict_sni_host on
+	}
+	on_demand_tls {
+		ask http://web:3040/api/internal/tls-allowed
+	}
+}
+
+(clinicos_proxy) {
+	@private path /api/internal/*
+	respond @private 404
+	encode zstd gzip
+	reverse_proxy web:3040
+}
+
+{$CLINICOS_DOMAIN}, app.{$CLINICOS_DOMAIN}, admin.{$CLINICOS_DOMAIN} {
+	import clinicos_proxy
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import clinicos_proxy
+}
+
+http:// {
+	redir https://{host}{uri} 308
+}

@@ -1,0 +1,14 @@
+**
+!apps
+!apps/web
+!apps/web/**
+apps/web/node_modules
+apps/web/.next*
+!packages
+!packages/**
+packages/*/node_modules
+packages/db/generated
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.clinicos.json

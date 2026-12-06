@@ -1,0 +1,12 @@
+{
+  "name": "@clinicos/db",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {"prisma": "7.10.1"}
+}

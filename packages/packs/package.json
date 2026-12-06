@@ -1,0 +1,6 @@
+{
+  "name": "@clinicos/packs",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts"
+}

@@ -1,0 +1,25 @@
+node_modules/
+data/
+.env*
+!/.env.example
+!/.env.clinicos.example
+!/.env.production.example
+tenant-channels.json
+output/
+.playwright-cli/
+*.sqlite*
+
+.next*/
+packages/db/generated/
+*.tsbuildinfo
+playwright-report/
+test-results/
+apps/web/next-env.d.ts
+*.rdb
+*.log
+*.zip
+/Evolix_Clinic_OS_Role_Based (1).html
+/DR_SHABBIR_GUIDE.md
+/public/images/dr-shabbir.png
+/public/images/badshah-clinic-hero.webp
+/design/stitch/reference-clinic-reception.webp

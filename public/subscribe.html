@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Launch your clinic website | Evolix</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/redesign.css">
+    <link rel="stylesheet" href="/platform.css">
+    <link rel="stylesheet" href="/evolix-theme.css">
+    <link rel="stylesheet" href="/stitch-workspaces.css">
+    <script defer src="/subscribe.js"></script>
+  </head>
+  <body class="subscription-page">
+    <header class="platform-header"><a class="platform-brand" href="/">Evolix Clinic OS<small>Clinic subscriptions</small></a><a class="btn outline" href="/admin/">Platform sign in</a></header>
+    <main class="platform-main subscription-main">
+      <section class="platform-heading"><div><h1>Start your clinic subscription</h1><p>Choose your clinic’s web address and set up access for its owner.</p></div></section>
+      <div class="subscription-grid">
+        <section id="subscription-panel" class="panel" aria-label="Clinic subscription">
+          <div class="panelbody stack"><p>Loading subscription options…</p></div>
+        </section>
+        <aside class="stack">
+          <section class="panel"><div class="panelhead"><h2>Checkout status</h2></div><p class="panelbody" id="checkout-state" role="status">Loading payment status…</p></section>
+          <section class="panel"><div class="panelhead"><h2>Your clinic website</h2></div><div class="panelbody stack"><p>Your Evolix-hosted address is included. Connect a domain you already own from Clinic website settings.</p><p>After Razorpay confirms payment, the clinic owner can set up their workspace and add staff.</p></div></section>
+        </aside>
+      </div>
+      <p id="subscription-message" role="status" class="summary-note" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

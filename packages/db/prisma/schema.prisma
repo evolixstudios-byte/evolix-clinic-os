@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Plan {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key            String   @unique
+  name           String
+  limits         Json
+  allowedModules String[] @map("allowed_modules")
+
+  @@map("plans")
+}
+
+model Clinic {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String   @unique
+  name             String
+  planId           String   @map("plan_id") @db.Uuid
+  specialtyPrimary String   @map("specialty_primary")
+  timezone         String
+  currency         String   @default("INR") @db.Char(3)
+  locale           String   @default("en-IN")
+  status           String   @default("active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("clinics")
+}

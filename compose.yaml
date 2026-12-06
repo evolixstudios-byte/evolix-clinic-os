@@ -1,0 +1,66 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      PUBLIC_ORIGIN: https://${CLINIC_DOMAIN:?Set CLINIC_DOMAIN}
+      SETUP_TOKEN: ${SETUP_TOKEN:?Set SETUP_TOKEN}
+      BACKUP_KEY: ${BACKUP_KEY:?Set BACKUP_KEY}
+      TRUST_PROXY: "1"
+      CLINIC_SITE_BASE_DOMAIN: ${CLINIC_SITE_BASE_DOMAIN:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_PLAN_ID: ${RAZORPAY_PLAN_ID:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_BILLING_CYCLES: ${RAZORPAY_BILLING_CYCLES:-12}
+      DATABASE_PATH: /app/data/clinic.sqlite
+      BACKUP_DIRECTORY: /app/data/backups
+      WHATSAPP_GRAPH_VERSION: ${WHATSAPP_GRAPH_VERSION:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_TEMPLATE_LANGUAGE: ${WHATSAPP_TEMPLATE_LANGUAGE:-en}
+      WHATSAPP_TEMPLATE_APPOINTMENT: ${WHATSAPP_TEMPLATE_APPOINTMENT:-}
+      WHATSAPP_TEMPLATE_RESCHEDULED: ${WHATSAPP_TEMPLATE_RESCHEDULED:-}
+      WHATSAPP_TEMPLATE_CANCELLATION: ${WHATSAPP_TEMPLATE_CANCELLATION:-}
+      WHATSAPP_TEMPLATE_REMINDER: ${WHATSAPP_TEMPLATE_REMINDER:-}
+      WHATSAPP_TEMPLATE_CHECKOUT: ${WHATSAPP_TEMPLATE_CHECKOUT:-}
+      WHATSAPP_TEMPLATE_REPORT: ${WHATSAPP_TEMPLATE_REPORT:-}
+      WHATSAPP_TEMPLATE_FOLLOWUP: ${WHATSAPP_TEMPLATE_FOLLOWUP:-}
+      WHATSAPP_TEMPLATE_NO_SHOW: ${WHATSAPP_TEMPLATE_NO_SHOW:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      RECEPTION_TRANSFER_NUMBER: ${RECEPTION_TRANSFER_NUMBER:-}
+    volumes:
+      - clinic_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CLINIC_DOMAIN: ${CLINIC_DOMAIN:?Set CLINIC_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+volumes:
+  clinic_data:
+  caddy_data:
+  caddy_config:

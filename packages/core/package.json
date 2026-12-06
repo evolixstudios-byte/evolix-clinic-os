@@ -1,0 +1,13 @@
+{
+  "name": "@clinicos/core",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@clinicos/db": "workspace:*",
+    "@clinicos/packs": "workspace:*",
+    "luxon": "^3.7.0",
+    "zod": "^4.6.7"
+  }
+}

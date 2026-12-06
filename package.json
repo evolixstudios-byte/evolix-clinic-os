@@ -1,0 +1,48 @@
+{
+  "name": "evolix-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js && pnpm test:clinicos",
+    "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage",
+    "backup": "node --env-file-if-exists=.env scripts/backup.js",
+    "restore": "node --env-file-if-exists=.env scripts/backup.js restore",
+    "configure:production": "node scripts/configure-production.js",
+    "clinicos:dev": "pnpm --filter @clinicos/web dev",
+    "clinicos:build": "pnpm --filter @clinicos/web build",
+    "lint": "eslint apps/web packages tests-clinicos",
+    "typecheck": "tsc --project tsconfig.clinicos.json",
+    "test:clinicos": "vitest run tests-clinicos --exclude **/*.e2e.ts",
+    "e2e": "node --import tsx tests-clinicos/run-e2e.ts",
+    "clinicos:db": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/migrate.ts",
+    "clinicos:admin": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/admin.ts",
+    "clinicos:worker": "node --env-file-if-exists=.env.clinicos --import tsx packages/notifications/src/worker.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "zod": "^4.6.7"
+  },
+  "packageManager": "pnpm@10.18.0",
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/luxon": "^3.7.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}
+
+

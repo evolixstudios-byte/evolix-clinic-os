@@ -1,0 +1,140 @@
+.platform-frame {
+  min-height: 100vh;
+}
+.platform-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem max(1.25rem, calc((100vw - 1240px) / 2));
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.platform-brand {
+  color: #17233b;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.045em;
+}
+.platform-brand small {
+  display: block;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.platform-main {
+  width: min(1240px, calc(100% - 2.5rem));
+  margin: 2.6rem auto;
+}
+.platform-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+.platform-heading p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.platform-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.platform-stat {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 1.3rem;
+  border-radius: 14px;
+  color: #52637d;
+}
+.platform-stat b {
+  display: block;
+  color: #17233b;
+  font-size: 1.8rem;
+  margin-top: 0.35rem;
+}
+.platform-login {
+  width: min(460px, calc(100% - 2.5rem));
+  margin: 8vh auto 3rem;
+  padding: 1.8rem;
+}
+.platform-login h1 {
+  font-size: 1.7rem;
+}
+.platform-login p {
+  color: var(--muted);
+  margin: 0.7rem 0 1.3rem;
+}
+.platform-login .field {
+  margin-bottom: 0.85rem;
+}
+.platform-error {
+  color: #9f2118;
+  margin: 0.55rem 0;
+  min-height: 1.25rem;
+}
+#platform-dialog {
+  width: min(520px, calc(100% - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  color: var(--ink);
+}
+#platform-dialog::backdrop {
+  background: #18294580;
+}
+#platform-dialog header {
+  padding: 1.25rem 1.5rem;
+}
+#platform-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.platform-code {
+  display: block;
+  word-break: break-all;
+  padding: 0.9rem;
+  background: #edf4ff;
+  border: 1px solid #d9e7ff;
+  border-radius: 8px;
+  margin: 0.8rem 0;
+  font-family: monospace;
+}
+.platform-status {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  max-width: calc(100% - 2rem);
+  background: #17233b;
+  color: white;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  z-index: 50;
+}
+.platform-status:empty {
+  display: none;
+}
+@media (max-width: 780px) {
+  .platform-heading {
+    align-items: start;
+  }
+  .platform-main {
+    margin: 1.6rem auto;
+  }
+}
+@media (max-width: 480px) {
+  .platform-heading {
+    flex-direction: column;
+  }
+  .platform-stats {
+    gap: 0.55rem;
+  }
+  .platform-stat {
+    padding: 0.7rem;
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "key": "general",
+  "name": "General clinic",
+  "terminology": {"patient": "Patient", "provider": "Doctor", "encounter": "Consultation"},
+  "department": {"slug":"general-medicine","name":"General medicine"},
+  "site": {"theme":"hospital-classic","sections":["hero","department_grid","doctor_directory","service_list","timings_card","appointment_cta"]}
+}

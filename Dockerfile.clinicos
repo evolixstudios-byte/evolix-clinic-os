@@ -1,0 +1,11 @@
+FROM node:24-bookworm-slim
+WORKDIR /opt/clinicos
+RUN npm install --global pnpm@10.18.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.clinicos.json ./
+COPY apps/web ./apps/web
+COPY packages ./packages
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @clinicos/db exec prisma generate --schema prisma/schema.prisma
+RUN pnpm clinicos:build
+EXPOSE 3040
+CMD ["pnpm","--filter","@clinicos/web","exec","next","start","--hostname","0.0.0.0","--port","3040"]

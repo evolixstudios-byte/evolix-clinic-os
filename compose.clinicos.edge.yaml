@@ -1,0 +1,20 @@
+services:
+  edge:
+    image: caddy:2-alpine
+    environment:
+      CLINICOS_DOMAIN: ${CLINICOS_DOMAIN:?Set the public ClinicOS base domain}
+      CLINICOS_ACME_EMAIL: ${CLINICOS_ACME_EMAIL:?Set the ACME contact email}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile.clinicos:/etc/caddy/Caddyfile:ro
+      - clinicos-caddy-data:/data
+      - clinicos-caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  clinicos-caddy-data:
+  clinicos-caddy-config:

@@ -1,0 +1,73 @@
+name: clinicos
+x-runtime: &runtime
+  CLINICOS_DATABASE_URL: postgresql://clinicos_app:${CLINICOS_DB_APP_PASSWORD:?Set an application password}@postgres:5432/clinicos
+  CLINICOS_REDIS_URL: redis://redis:6379
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: clinicos
+      POSTGRES_PASSWORD: ${CLINICOS_DB_ADMIN_PASSWORD:?Set a migration password}
+    volumes:
+      - clinicos-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clinicos"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - clinicos-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.clinicos
+    image: clinicos-local
+    command: ["pnpm", "clinicos:db"]
+    environment:
+      CLINICOS_DB_APP_PASSWORD: ${CLINICOS_DB_APP_PASSWORD}
+      CLINICOS_MIGRATION_DATABASE_URL: postgresql://postgres:${CLINICOS_DB_ADMIN_PASSWORD}@postgres:5432/clinicos
+    depends_on:
+      postgres:
+        condition: service_healthy
+  web:
+    image: clinicos-local
+    env_file: .env.clinicos
+    environment:
+      <<: *runtime
+      CLINICOS_INTERNAL_ORIGIN: http://0.0.0.0:3040
+      CLINICOS_MIGRATION_DATABASE_URL: ""
+      CLINICOS_DB_APP_PASSWORD: ""
+      CLINICOS_DB_ADMIN_PASSWORD: ""
+      CLINICOS_BOOTSTRAP_PASSWORD: ""
+    ports:
+      - "127.0.0.1:3040:3040"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  notifications:
+    image: clinicos-local
+    profiles: ["notifications"]
+    command: ["pnpm", "clinicos:worker"]
+    env_file: .env.clinicos
+    environment:
+      <<: *runtime
+      CLINICOS_MIGRATION_DATABASE_URL: ""
+      CLINICOS_DB_APP_PASSWORD: ""
+      CLINICOS_DB_ADMIN_PASSWORD: ""
+      CLINICOS_BOOTSTRAP_PASSWORD: ""
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+volumes:
+  clinicos-postgres:
+  clinicos-redis:
