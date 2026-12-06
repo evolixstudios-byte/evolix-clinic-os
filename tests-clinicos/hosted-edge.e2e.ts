@@ -22,6 +22,11 @@ test("Render origin serves readiness and routes only authenticated Cloudflare re
   try{
     await expect.poll(async()=>fetch(origin+"/api/healthz").then(response=>response.status).catch(()=>0),{timeout:30000}).toBe(200);
     expect((await fetch(origin+"/sign-in",{headers:ingress})).status).toBe(404);
+    const gateway=await fetch(origin+"/",{headers:{...trusted,"x-clinicos-edge-host":"clinicos."+edgeDomain}});
+    expect(gateway.status).toBe(200);
+    const gatewayHtml=await gateway.text();
+    expect(gatewayHtml).toContain(`href="https://admin.${edgeDomain}"`);
+    expect(gatewayHtml).toContain(`href="https://${host}"`);
     const view=await fetch(origin+"/sign-in",{headers:trusted});
     expect(view.status).toBe(200);
     expect(await view.text()).toContain("Your clinic, in one place.");
