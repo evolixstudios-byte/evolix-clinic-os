@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { acceptTreatmentPlan,bookTreatment,createTreatmentPlan,treatmentSlots } from "@clinicos/core";
 import {changeRecallConsent,publishForm,saveRecallRule} from "@clinicos/core";
+import {activatePlatformOwner} from "@clinicos/core";
 import {closeClinicCheckout} from "@clinicos/core";
 import {beginDomainClaim,changeDomain,publishWebsite,restoreWebsiteDraft,saveWebsiteDraft,verifyDomainClaim} from "@clinicos/core";
 import {addInventoryItem,adjustStock,bookLead,captureLead,changeWhatsAppConsent,enableWhatsAppTemplate,receiveStock,saveWhatsAppTemplate,syncWhatsAppTemplate,updateLead} from "@clinicos/core";
@@ -20,6 +21,10 @@ export async function POST(request:Request) {
     if(raw.length>32000) throw new ClinicError(413,"This request is too large.");
     const {action,clinicId,data}=envelope.parse(JSON.parse(raw));
     const surface=classifyHost(host);
+    if(surface==="platform"&&action==="owner.activate"){
+      if(!await activatePlatformOwner(data)) throw new ClinicError(403,"This activation code is invalid, expired, or already used.");
+      return NextResponse.json({activated:true},{status:201});
+    }
     if(surface==="site"){
       const clinic=await resolveHost(hostname(host));
       if(!clinic) throw new ClinicError(404,"Clinic unavailable.");

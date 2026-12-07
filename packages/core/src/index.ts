@@ -1,4 +1,4 @@
-import { randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import { DateTime, IANAZone } from "luxon";
 import { z } from "zod";
 import { database, resolveHost, withScope, type Transaction, type HostClinic } from "@clinicos/db";
@@ -15,6 +15,9 @@ import {assertNoOnlineCheckout} from "./online-payments";
 import {draftWebsite,publishLegacySite,siteContent} from "./website";
 import {queueWhatsApp,storeWhatsAppConsent} from "./whatsapp";
 import type {WebsiteContent} from "./website-schema";
+import {hashPassword} from "./password";
+export {hashPassword} from "./password";
+export {activatePlatformOwner,ownerActivationAvailable} from "./owner-activation";
 export { getConsultation, getPrescription, saveConsultation, saveVitals, completeConsultation } from "./consultation";
 export { vitalFields, type ClinicalDocument, type VitalMeasurements } from "./clinical-schema";
 export { createInvestigation, updateInvestigation, type InvestigationOrder } from "./investigations";
@@ -46,10 +49,6 @@ const timezone = z.string().refine((value) => IANAZone.isValidZone(value), "Choo
 const photo = z.union([z.literal(""), z.string().regex(/^\/media\/[a-z0-9-]+\.(webp|jpg|png)$/), z.url().refine((value) => new URL(value).protocol === "https:", "Photo URLs must use HTTPS.")]);
 const hour = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const day = z.iso.date();
-export const hashPassword = (value: string) => {
-  const salt = randomUUID();
-  return salt + ":" + scryptSync(value, salt, 64).toString("hex");
-};
 type Clinic = { id: string; name: string; slug: string; timezone: string; currency: string; status: string };
 type Person = { id: string; name: string; email: string; passwordHash: string; active: boolean; platformRole: string | null };
 const appDomain = () => process.env.CLINICOS_DOMAIN || "localhost";

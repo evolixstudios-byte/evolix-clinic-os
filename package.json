@@ -22,6 +22,7 @@
     "e2e": "node --import tsx tests-clinicos/run-e2e.ts",
     "clinicos:db": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/migrate.ts",
     "clinicos:admin": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/admin.ts",
+    "clinicos:owner-code": "node --import tsx packages/db/scripts/owner-code.ts",
     "clinicos:worker": "node --env-file-if-exists=.env.clinicos --import tsx packages/notifications/src/worker.ts"
   },
   "dependencies": {

@@ -12,11 +12,12 @@ export function proxy(request: NextRequest) {
   if (path.startsWith("/api/") || path.startsWith("/media/") || path==="/favicon.ico") return NextResponse.next(options);
   if (/^\/(site|workspace|platform)(\/|$)/.test(path)) return new NextResponse("Page unavailable",{status:404});
   if (surface==="gateway") return path==="/" ? NextResponse.next(options) : new NextResponse("Page unavailable",{status:404});
+  if(path==="/activate"&&surface!=="platform")return new NextResponse("Page unavailable",{status:404});
   const internal=process.env.CLINICOS_INTERNAL_ORIGIN??("http://127.0.0.1:"+(request.nextUrl.port||"3040"));
   // Keep hosted rewrites on Next's incoming origin so they stay inside the request.
   const target=new URL("/"+surface+(path==="/"?"":path)+request.nextUrl.search,forwarded?request.url:internal);
   const response=NextResponse.rewrite(target,options);
-  if(surface==="workspace"&&path.startsWith("/portal/")){
+  if((surface==="workspace"&&path.startsWith("/portal/"))||(surface==="platform"&&path==="/activate")){
     response.headers.set("Cache-Control","private, no-store");
     response.headers.set("Referrer-Policy","no-referrer");
   }

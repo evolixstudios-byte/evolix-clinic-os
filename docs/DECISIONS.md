@@ -94,3 +94,5 @@
 
 - Cloudflare Worker releases run from trusted pushes to `main` that affect the edge. They upload versions to the three existing Workers and keep dashboard-managed bindings. Render continues to deploy the app independently.
 
+- An operator issues the first platform owner's invitation from a trusted terminal and configures the code digest, recipient, and expiry on the web service. Redemption requires the platform host and serializes with the existing bootstrap operation. Creating the owner and recording the activation in the platform audit log happen in one transaction. The owner chooses their password during redemption.
+

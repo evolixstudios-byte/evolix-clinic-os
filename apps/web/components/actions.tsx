@@ -35,7 +35,7 @@ export function ActionForm({action,clinicId,children,submit="Save",booleans=[],n
     }catch(error){setStatus({error:true,message:error instanceof Error?error.message:"Try again."});}
     finally{setBusy(false);}
   }
-  return <form onSubmit={send} className={inline?"inline-action":"action-form"}>
+  return <form method="post" onSubmit={send} className={inline?"inline-action":"action-form"}>
     {children}
     <button className={inline?"button quiet small":"button primary"} type="submit" disabled={busy}>{busy?"Saving…":submit}</button>
     {status&&<span className={status.error?"notice error":"notice success"} role={status.error?"alert":"status"}>{status.message}</span>}

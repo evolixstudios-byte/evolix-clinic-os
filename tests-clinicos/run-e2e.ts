@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { loadEnvFile } from "node:process";
 import { auditWebsite } from "./lighthouse";
+import { issueOwnerActivation } from "../packages/core/src/owner-activation";
 
 try{loadEnvFile(".env.clinicos");}catch(error){if((error as NodeJS.ErrnoException).code!=="ENOENT")throw error;}
 const here=createRequire(import.meta.url);
@@ -31,6 +32,8 @@ try{
  const accounts=Object.fromEntries(["city-care","lakeview"].map(slug=>[slug,{keyId:"rzp_test_"+randomBytes(8).toString("hex"),
    keySecret:randomBytes(24).toString("hex"),webhookSecret:randomBytes(24).toString("hex")} ]));
  const password=randomBytes(16).toString("hex");
+ const owner={email:"admin@clinicos.test",name:"ClinicOS test administrator"};
+ const activation=issueOwnerActivation(owner);
  const env={...process.env,CLINICOS_SEED_TIMEZONE:testZone,CLINICOS_DATABASE_URL:runtime.href,CLINICOS_MIGRATION_DATABASE_URL:url.href,
    CLINICOS_ADMIN_ORIGIN:"http://admin.localhost:3041",CLINICOS_APP_ORIGIN:"http://app.localhost:3041",CLINICOS_INTERNAL_ORIGIN:"http://127.0.0.1:3041",
    CLINICOS_NEXT_DIST_DIR:".next-e2e",CLINICOS_DOMAIN:"localhost",CLINICOS_QUEUE_PREFIX:namespace,
@@ -43,15 +46,19 @@ try{
    CLINICOS_WHATSAPP_ACCOUNTS:JSON.stringify({"city-care":{accountId:"120001",token:randomBytes(24).toString("hex")}}),
    CLINICOS_WHATSAPP_RELAY_URL:"http://127.0.0.1:56385/whatsapp",CLINICOS_WHATSAPP_RELAY_TOKEN:randomBytes(24).toString("hex"),
    CLINICOS_CUSTOM_DOMAIN_TARGET:"sites.localhost",CLINICOS_CUSTOM_DOMAIN_IPS:"",
-   CLINICOS_TEST_PASSWORD:password,CLINICOS_BOOTSTRAP_PASSWORD:password,CLINICOS_BOOTSTRAP_EMAIL:"admin@clinicos.test",CLINICOS_BOOTSTRAP_NAME:"ClinicOS test administrator",
+   CLINICOS_TEST_PASSWORD:password,CLINICOS_BOOTSTRAP_PASSWORD:password,CLINICOS_BOOTSTRAP_EMAIL:owner.email,CLINICOS_BOOTSTRAP_NAME:owner.name,
+   CLINICOS_OWNER_ACTIVATION:JSON.stringify(activation.config),CLINICOS_TEST_ACTIVATION_CODE:activation.code,
    CLINICOS_SMS_RELAY_URL:"http://127.0.0.1:56381/sms",
    CLINICOS_SMS_RELAY_TOKEN:randomBytes(16).toString("hex"),CLINICOS_TEST_SMS_LOG:join(tmp,"sms.jsonl"),CLINICOS_TEST_SMS_PORT:"56381",NO_PROXY:"localhost,.localhost,127.0.0.1"};
  await run(["--import","tsx","packages/db/scripts/migrate.ts"],env);
- await run(["--import","tsx","packages/db/scripts/admin.ts"],env);
- await run(["--import","tsx","tests-clinicos/seed-fixtures.ts"],env);
+ const lighthouse=process.argv[2]==="--lighthouse";
+ if(lighthouse){
+   await run(["--import","tsx","packages/db/scripts/admin.ts"],env);
+   await run(["--import","tsx","tests-clinicos/seed-fixtures.ts"],env);
+ }
  const next=webRequire.resolve("next/dist/bin/next");
  await run([next,"build"],env,"apps/web");
- if(process.argv[2]==="--lighthouse")await auditWebsite(next,env,run);
+ if(lighthouse)await auditWebsite(next,env,run);
  else await run([here.resolve("@playwright/test/cli"),"test","--config","playwright.clinicos.config.ts",...process.argv.slice(2)],env);
 }finally{
  await pool.query('DROP DATABASE "'+namespace+'" WITH (FORCE)');

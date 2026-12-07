@@ -17,7 +17,7 @@ export function LoginForm(){
     }catch{setError("Sign-in is unavailable. Try again.");}
     finally{setBusy(false);}
   }
-  return <form onSubmit={submit} className="action-form">
+  return <form method="post" onSubmit={submit} className="action-form">
     <label className="field"><span>Email address</span><input name="email" type="email" autoComplete="username" required/></label>
     <label className="field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required/></label>
     <button className="button primary" disabled={busy}>{busy?"Signing in…":"Sign in"}</button>

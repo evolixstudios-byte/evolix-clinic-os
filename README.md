@@ -74,6 +74,12 @@ ClinicOS runs alongside the existing Evolix installation. The new platform has i
 
 The assigned doctor records vitals and diagnosis, then signs the consultation to issue the invoice and unlock the printable prescription. The browser suite loads its fixtures into a disposable PostgreSQL database. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e` and `pnpm clinicos:build`. The browser suite requires local PostgreSQL, local Redis and Chrome or Playwright Chromium.
 
+### First platform owner on a hosted installation
+
+On a trusted terminal, run `pnpm clinicos:owner-code owner@example.com "Owner name"`. Save the generated JSON value as `CLINICOS_OWNER_ACTIVATION` on the web service and restart or redeploy it. Give the 12-character code privately to the owner and direct them to `/activate` on the platform admin hostname. The invitation expires after one hour. The owner enters the original email address, the code, and a password of at least 16 characters. After activation, the owner signs in with that password.
+
+The server setting contains the code’s digest. Remove the setting after activation or replace it if the code expires before the owner has set up the account. Activation is available only before a platform owner exists.
+
 Next.js recreates `apps/web/.next` on startup or build. The browser suite recreates `apps/web/.next-e2e` and `output/clinicos-playwright` when it runs. These directories can be cleared when the server and browser suite are stopped.
 
 Use the [general OPD, dental and physiotherapy cases](docs/CLINIC_CASES.md) to check the staff workflow with fictional records.

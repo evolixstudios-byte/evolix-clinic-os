@@ -3,7 +3,11 @@ import { existsSync } from "node:fs";
 
 const chrome="C:/Program Files/Google/Chrome/Application/chrome.exe";
 export default defineConfig({
- testDir:"./tests-clinicos",testMatch:"**/*.e2e.ts",timeout:175000,workers:1,expect:{timeout:20000},
+ testDir:"./tests-clinicos",timeout:175000,workers:1,expect:{timeout:20000},
+ projects:[
+   {name:"platform setup",testMatch:"platform-activation.setup.ts"},
+   {name:"clinic workflows",testMatch:"**/*.e2e.ts",dependencies:["platform setup"]},
+ ],
  outputDir:"output/clinicos-playwright",
  use:{actionTimeout:15000,launchOptions:{executablePath:existsSync(chrome)?chrome:undefined,
    args:["--host-resolver-rules=MAP www.website-demo.example 127.0.0.1","--no-proxy-server"]},screenshot:"only-on-failure",trace:"retain-on-failure"},
