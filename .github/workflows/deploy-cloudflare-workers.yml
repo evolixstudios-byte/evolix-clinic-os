@@ -1,0 +1,62 @@
+name: Deploy ClinicOS Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/cloudflare/**'
+      - 'test/cloudflare-edge.test.js'
+      - '.github/workflows/deploy-cloudflare-workers.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clinicos-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test the Worker
+        run: node --test test/cloudflare-edge.test.js
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/clinicos-wrangler" --no-save --no-package-lock wrangler@4.171.0
+      - name: Publish production Workers
+        env:
+          CLOUDFLARE_ACCOUNT_ID: b93407d1c73821d1910503de0a64e78d
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the account-scoped CLOUDFLARE_API_TOKEN in GitHub Actions secrets."
+            exit 1
+          fi
+          wrangler="$RUNNER_TEMP/clinicos-wrangler/node_modules/.bin/wrangler"
+          for worker in admin app clinicos; do
+            export WRANGLER_OUTPUT_FILE_PATH
+            WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/clinicos-$worker-upload.ndjson"
+            "$wrangler" versions upload deploy/cloudflare/worker.mjs \
+              --name "$worker" --compatibility-date 2026-12-06 --keep-vars
+            version_id=$(node --input-type=module - "$worker" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const records = readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").trim().split("\n").map(JSON.parse);
+          const upload = records.find(record => record.type === "version-upload" && record.worker_name === process.argv[2]);
+          const versionId = upload?.version_id;
+          if (!/^[a-f0-9-]{36}$/i.test(versionId ?? "")) throw new Error("Wrangler did not report the uploaded Worker version.");
+          console.log(versionId);
+          NODE
+            )
+            "$wrangler" versions deploy "$version_id@100%" --name "$worker" --yes
+          done

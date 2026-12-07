@@ -92,3 +92,5 @@
 
 - Cloudflare serves the startup screen inline so it can load without any origin assets. Readiness checks begin when a visitor sees that screen and end after two minutes. Only the original page navigation resumes automatically. API callers decide whether to retry their requests.
 
+- Cloudflare Worker releases run from trusted pushes to `main` that affect the edge. They upload versions to the three existing Workers and keep dashboard-managed bindings. Render continues to deploy the app independently.
+
