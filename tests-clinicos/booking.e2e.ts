@@ -8,10 +8,10 @@ const day=new Intl.DateTimeFormat("en-CA",{timeZone:process.env.CLINICOS_SEED_TI
 const password=process.env.CLINICOS_TEST_PASSWORD!;
 const results="output/clinicos-workflow/";
 const clinicalResults="output/clinicos-consultation/";
-async function login(page:Page,origin:string,email:string){
+async function login(page:Page,origin:string,email:string,accountPassword=password){
  await page.goto(origin+"/sign-in");
  await page.getByLabel("Email address").fill(email);
- await page.getByLabel("Password",{exact:true}).fill(password);
+ await page.getByLabel("Password",{exact:true}).fill(accountPassword);
  await page.getByRole("button",{name:"Sign in",exact:true}).click();
  await expect(page.getByRole("button",{name:"Sign out",exact:true})).toBeVisible();
 }
@@ -33,7 +33,7 @@ function attachmentResponse(page:Page,url:string) {
 }
 test("platform provisions two clinics, owners can add staff, and the website booking reaches billing",async({browser})=>{
  const admin=await browser.newPage({viewport:{width:1440,height:1000}});
- await login(admin,platform,"admin@clinicos.test");
+ await login(admin,platform,"admin@clinicos.test",process.env.CLINICOS_BOOTSTRAP_PASSWORD!);
  await admin.screenshot({path:"output/clinicos-stitch/11-platform-admin-desktop.png"});
  const nonce=randomInt(100000,999999);
  for(const index of [1,2]){

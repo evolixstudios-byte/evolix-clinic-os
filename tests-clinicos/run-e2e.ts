@@ -32,6 +32,7 @@ try{
  const accounts=Object.fromEntries(["city-care","lakeview"].map(slug=>[slug,{keyId:"rzp_test_"+randomBytes(8).toString("hex"),
    keySecret:randomBytes(24).toString("hex"),webhookSecret:randomBytes(24).toString("hex")} ]));
  const password=randomBytes(16).toString("hex");
+ const ownerPassword=Array.from(randomBytes(12),byte=>String.fromCharCode(97+byte%26)).join("");
  const owner={email:"admin@clinicos.test",name:"ClinicOS test administrator"};
  const activation=issueOwnerActivation(owner);
  const env={...process.env,CLINICOS_SEED_TIMEZONE:testZone,CLINICOS_DATABASE_URL:runtime.href,CLINICOS_MIGRATION_DATABASE_URL:url.href,
@@ -46,7 +47,7 @@ try{
    CLINICOS_WHATSAPP_ACCOUNTS:JSON.stringify({"city-care":{accountId:"120001",token:randomBytes(24).toString("hex")}}),
    CLINICOS_WHATSAPP_RELAY_URL:"http://127.0.0.1:56385/whatsapp",CLINICOS_WHATSAPP_RELAY_TOKEN:randomBytes(24).toString("hex"),
    CLINICOS_CUSTOM_DOMAIN_TARGET:"sites.localhost",CLINICOS_CUSTOM_DOMAIN_IPS:"",
-   CLINICOS_TEST_PASSWORD:password,CLINICOS_BOOTSTRAP_PASSWORD:password,CLINICOS_BOOTSTRAP_EMAIL:owner.email,CLINICOS_BOOTSTRAP_NAME:owner.name,
+   CLINICOS_TEST_PASSWORD:password,CLINICOS_BOOTSTRAP_PASSWORD:ownerPassword,CLINICOS_BOOTSTRAP_EMAIL:owner.email,CLINICOS_BOOTSTRAP_NAME:owner.name,
    CLINICOS_OWNER_ACTIVATION:JSON.stringify(activation.config),CLINICOS_TEST_ACTIVATION_CODE:activation.code,
    CLINICOS_SMS_RELAY_URL:"http://127.0.0.1:56381/sms",
    CLINICOS_SMS_RELAY_TOKEN:randomBytes(16).toString("hex"),CLINICOS_TEST_SMS_LOG:join(tmp,"sms.jsonl"),CLINICOS_TEST_SMS_PORT:"56381",NO_PROXY:"localhost,.localhost,127.0.0.1"};

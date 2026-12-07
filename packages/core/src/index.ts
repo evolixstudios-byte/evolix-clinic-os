@@ -15,8 +15,8 @@ import {assertNoOnlineCheckout} from "./online-payments";
 import {draftWebsite,publishLegacySite,siteContent} from "./website";
 import {queueWhatsApp,storeWhatsAppConsent} from "./whatsapp";
 import type {WebsiteContent} from "./website-schema";
-import {hashPassword} from "./password";
-export {hashPassword} from "./password";
+import {accountPassword as password,hashPassword} from "./password";
+export {accountPasswordMin,accountPasswordMax,hashPassword} from "./password";
 export {activatePlatformOwner,ownerActivationAvailable} from "./owner-activation";
 export { getConsultation, getPrescription, saveConsultation, saveVitals, completeConsultation } from "./consultation";
 export { vitalFields, type ClinicalDocument, type VitalMeasurements } from "./clinical-schema";
@@ -42,7 +42,6 @@ export { ClinicError, resolveHost, websiteThemes, permissionSets };
 
 const uuid = z.uuid();
 const email = z.email().transform((value) => value.toLowerCase());
-const password = z.string().min(12).max(160);
 const label = z.string().trim().min(2).max(120);
 const slug = z.string().trim().min(2).max(55).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const timezone = z.string().refine((value) => IANAZone.isValidZone(value), "Choose a valid time zone.");

@@ -1,8 +1,8 @@
 import pg from "pg";
 import { z } from "zod";
-import { hashPassword } from "../../core/src/index";
+import { accountPassword, hashPassword } from "../../core/src/password";
 
-const credentials=z.object({email:z.email().transform((email)=>email.toLowerCase()),name:z.string().min(2).max(100),password:z.string().min(16).max(160)}).parse({
+const credentials=z.object({email:z.email().transform((email)=>email.toLowerCase()),name:z.string().min(2).max(100),password:accountPassword}).parse({
  email:process.env.CLINICOS_BOOTSTRAP_EMAIL,name:process.env.CLINICOS_BOOTSTRAP_NAME,password:process.env.CLINICOS_BOOTSTRAP_PASSWORD,
 });
 const database=process.env.CLINICOS_MIGRATION_DATABASE_URL;
