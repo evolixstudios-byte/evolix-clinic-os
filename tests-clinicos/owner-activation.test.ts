@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { activatePlatformOwner, issueOwnerActivation, ownerActivationAvailable } from "../packages/core/src/owner-activation";
+import { accountPassword, platformOwnerPassword } from "../packages/core/src/password";
 
 const email = "admin@clinicos.test";
-const password = "rainydaywalk";
+const password = "oakleaf";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -28,6 +29,12 @@ it("rejects an unrelated email, incorrect code, or mismatched password", async (
   const input = { email, code, password, confirmation: password };
   await expect(activatePlatformOwner({ ...input, email: "other@clinicos.test" })).resolves.toBe(false);
   await expect(activatePlatformOwner({ ...input, code: (code[0] === "A" ? "B" : "A") + code.slice(1) })).resolves.toBe(false);
-  await expect(activatePlatformOwner({ ...input, password: password.slice(1), confirmation: password.slice(1) })).rejects.toThrow("12 characters");
+  await expect(activatePlatformOwner({ ...input, password: password.slice(1), confirmation: password.slice(1) })).rejects.toThrow("7 characters");
   await expect(activatePlatformOwner({ ...input, confirmation: "different password" })).rejects.toThrow("Enter the same password in both fields.");
+});
+
+it("accepts seven letters for a platform owner and requires 12 characters for a clinic account", () => {
+  expect(platformOwnerPassword.safeParse(password).success).toBe(true);
+  expect(accountPassword.safeParse(password).success).toBe(false);
+  expect(accountPassword.safeParse("rainydaywalk").success).toBe(true);
 });

@@ -10,7 +10,7 @@ test("only the platform host can activate the first owner and each code works on
   const email = process.env.CLINICOS_BOOTSTRAP_EMAIL!;
   const code = process.env.CLINICOS_TEST_ACTIVATION_CODE!;
   const password = process.env.CLINICOS_BOOTSTRAP_PASSWORD!;
-  expect(password).toMatch(/^[a-z]{12}$/);
+  expect(password).toMatch(/^[a-z]{7}$/);
   const data = { action: "owner.activate", data: { email, code, password, confirmation: password } };
 
   const wrongHost = await request.post(loopback + "/api/clinic", { headers: { host: workspaceHost, origin: workspace }, data });
@@ -20,7 +20,7 @@ test("only the platform host can activate the first owner and each code works on
   expect((await request.get(loopback + "/activate", { headers: { host: workspaceHost } })).status()).toBe(404);
 
   await page.goto(platform + "/activate");
-  await expect(page.getByLabel("New password")).toHaveAttribute("minlength", "12");
+  await expect(page.getByLabel("New password")).toHaveAttribute("minlength", "7");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("One-time code").fill((code[0] === "A" ? "B" : "A") + code.slice(1));
   await page.getByLabel("New password").fill(password);

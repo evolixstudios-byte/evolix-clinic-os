@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 if (-not $Email) { $Email = Read-Host 'Platform owner email' }
 if (-not $Name) { $Name = Read-Host 'Platform owner name' }
-$credential = Read-Host 'Create a new password of at least 12 characters' -AsSecureString
+$credential = Read-Host 'Create a new password of at least 7 characters' -AsSecureString
 
 Push-Location -LiteralPath $project
 try {

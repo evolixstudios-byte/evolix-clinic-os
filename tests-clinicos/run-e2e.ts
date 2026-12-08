@@ -32,7 +32,7 @@ try{
  const accounts=Object.fromEntries(["city-care","lakeview"].map(slug=>[slug,{keyId:"rzp_test_"+randomBytes(8).toString("hex"),
    keySecret:randomBytes(24).toString("hex"),webhookSecret:randomBytes(24).toString("hex")} ]));
  const password=randomBytes(16).toString("hex");
- const ownerPassword=Array.from(randomBytes(12),byte=>String.fromCharCode(97+byte%26)).join("");
+ const ownerPassword=Array.from(randomBytes(7),byte=>String.fromCharCode(97+byte%26)).join("");
  const owner={email:"admin@clinicos.test",name:"ClinicOS test administrator"};
  const activation=issueOwnerActivation(owner);
  const env={...process.env,CLINICOS_SEED_TIMEZONE:testZone,CLINICOS_DATABASE_URL:runtime.href,CLINICOS_MIGRATION_DATABASE_URL:url.href,

@@ -15,8 +15,8 @@ import {assertNoOnlineCheckout} from "./online-payments";
 import {draftWebsite,publishLegacySite,siteContent} from "./website";
 import {queueWhatsApp,storeWhatsAppConsent} from "./whatsapp";
 import type {WebsiteContent} from "./website-schema";
-import {accountPassword as password,hashPassword} from "./password";
-export {accountPasswordMin,accountPasswordMax,hashPassword} from "./password";
+import {accountPassword as password,accountPasswordMin,hashPassword,platformOwnerPassword} from "./password";
+export {accountPasswordMax,hashPassword,platformOwnerPasswordMin} from "./password";
 export {activatePlatformOwner,ownerActivationAvailable} from "./owner-activation";
 export { getConsultation, getPrescription, saveConsultation, saveVitals, completeConsultation } from "./consultation";
 export { vitalFields, type ClinicalDocument, type VitalMeasurements } from "./clinical-schema";
@@ -53,12 +53,13 @@ type Person = { id: string; name: string; email: string; passwordHash: string; a
 const appDomain = () => process.env.CLINICOS_DOMAIN || "localhost";
 
 export async function signInAccount(input: unknown) {
-  const parsed = z.object({ email, password }).safeParse(input);
+  const parsed = z.object({ email, password: platformOwnerPassword }).safeParse(input);
   if (!parsed.success) return null;
   const [user] = await database().$queryRaw<Person[]>`SELECT id,name,email,active,platform_role AS "platformRole",password_hash AS "passwordHash" FROM users WHERE email=${parsed.data.email}`;
   const [salt, hash] = (user?.passwordHash ?? "invalid:" + "0".repeat(128)).split(":");
   const matches = timingSafeEqual(scryptSync(parsed.data.password, salt, 64), Buffer.from(hash, "hex"));
   if (!user?.active || !matches) return null;
+  if (user.platformRole !== "platform_owner" && parsed.data.password.length < accountPasswordMin) return null;
   return withScope({ userId: user.id }, async (tx) => {
     const [session] = await tx.$queryRaw<{id: string}[]>`INSERT INTO auth_sessions(user_id,expires_at) VALUES (${user.id}::uuid, now()+interval '8 hours') RETURNING id`;
     if (user.platformRole === "platform_owner") {

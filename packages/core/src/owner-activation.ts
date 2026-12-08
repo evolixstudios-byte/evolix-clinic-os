@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { withScope } from "@clinicos/db";
 import { z } from "zod";
-import { accountPassword, accountPasswordMax, hashPassword } from "./password";
+import { accountPasswordMax, hashPassword, platformOwnerPassword } from "./password";
 
 const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const emailAddress = z.string().trim().max(254).pipe(z.email()).transform((email) => email.toLowerCase());
@@ -15,7 +15,7 @@ const activationInput = z.object({
   code: z.string().max(20)
     .transform((code) => code.toUpperCase().replace(/[ -]/g, ""))
     .pipe(z.string().regex(/^[0-9A-HJKMNP-TV-Z]{12}$/)),
-  password: accountPassword,
+  password: platformOwnerPassword,
   confirmation: z.string().max(accountPasswordMax),
 }).refine((input) => input.password === input.confirmation, {
   path: ["confirmation"], message: "Enter the same password in both fields.",

@@ -76,7 +76,7 @@ The assigned doctor records vitals and diagnosis, then signs the consultation to
 
 ### First platform owner on a hosted installation
 
-On a trusted terminal, run `pnpm clinicos:owner-code owner@example.com "Owner name"`. Save the generated JSON value as `CLINICOS_OWNER_ACTIVATION` on the web service and restart or redeploy it. Give the 12-character code privately to the owner and direct them to `/activate` on the platform admin hostname. The invitation expires after one hour. The owner enters the original email address, the code, and a password of at least 12 characters. Letters alone are accepted. After activation, the owner signs in with that password.
+On a trusted terminal, run `pnpm clinicos:owner-code owner@example.com "Owner name"`. Save the generated JSON value as `CLINICOS_OWNER_ACTIVATION` on the web service and restart or redeploy it. Give the 12-character code privately to the owner and direct them to `/activate` on the platform admin hostname. The invitation expires after one hour. The owner enters the original email address, the code, and a password of at least 7 characters. Letters alone are accepted. After activation, the owner signs in with that password.
 
 The server setting contains the code’s digest. Remove the setting after activation or replace it if the code expires before the owner has set up the account. Activation is available only before a platform owner exists.
 

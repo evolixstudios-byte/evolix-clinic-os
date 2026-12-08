@@ -3,7 +3,7 @@
 ## Hosted deployment
 
 - Added an expiring one-time activation code so the first platform owner can set their password on the platform admin site.
-- Aligned platform owner setup with the 12-character minimum used by ClinicOS account sign-in.
+- Set a 7-character minimum for platform owner setup and sign-in. Clinic accounts require 12 characters.
 - Added a Cloudflare Workers gateway for Render-backed ClinicOS installs, secure cookies on public sign-in hosts, and a PostgreSQL readiness check for Render.
 - Added a ClinicOS startup screen that replaces the hosting splash page and opens the requested page automatically when the server is ready.
 - Added a GitHub Actions workflow to test and deploy changes to the three Cloudflare Workers from `main`.
