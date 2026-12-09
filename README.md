@@ -74,6 +74,8 @@ ClinicOS runs alongside the existing Evolix installation. The new platform has i
 
 The assigned doctor records vitals and diagnosis, then signs the consultation to issue the invoice and unlock the printable prescription. The browser suite loads its fixtures into a disposable PostgreSQL database. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e` and `pnpm clinicos:build`. The browser suite requires local PostgreSQL, local Redis and Chrome or Playwright Chromium.
 
+On Windows, run `.\scripts\Start-ClinicOS-Demo.ps1` for a [hands-on local demo](docs/DEMO.md) with fictional clinics and a test SMS inbox. The launcher asks for the demo password privately.
+
 ### First platform owner on a hosted installation
 
 On a trusted terminal, run `pnpm clinicos:owner-code owner@example.com "Owner name"`. Save the generated JSON value as `CLINICOS_OWNER_ACTIVATION` on the web service and restart or redeploy it. Give the 12-character code privately to the owner and direct them to `/activate` on the platform admin hostname. The invitation expires after one hour. The owner enters the original email address, the code, and a password of at least 7 characters. Letters alone are accepted. After activation, the owner signs in with that password.

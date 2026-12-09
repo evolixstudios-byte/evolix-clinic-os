@@ -1,6 +1,7 @@
 import type {Transaction} from "@clinicos/db";
 import {z} from "zod";
 import {check,clinicAction,event,log,notFound,type Actor} from "./access";
+import {readDomainSettings} from "./website-domains";
 import {publicationSchema,sectionKinds,websiteSchema,type WebsiteContent} from "./website-schema";
 
 type SiteRow={id:string;theme:WebsiteContent["theme"];headline:string;intro:string;hero:string|null;publishedAt:Date|null;
@@ -33,18 +34,26 @@ export async function siteContent(tx:Transaction){
   return row?.publishedAt?liveContent(tx,row):null;
 }
 
+async function readWebsiteSettings(tx:Transaction){
+  const row=await siteRow(tx);
+  check(row,404,notFound);
+  const live=await liveContent(tx,row);
+  const draft=row.draft?websiteSchema.parse(row.draft):live;
+  const versions=await tx.$queryRaw<{version:number;publishedAt:Date}[]>`SELECT version,published_at AS "publishedAt" FROM site_versions
+    WHERE clinic_id=app_clinic() AND site_id=${row.id}::uuid ORDER BY version DESC LIMIT 20`;
+  if(!versions.length&&row.publishedAt)versions.push({version:row.version,publishedAt:row.publishedAt});
+  return {draft,revision:row.revision,version:row.publishedAt?row.version:null,publishedAt:row.publishedAt,
+    hasDraft:JSON.stringify(draft)!==JSON.stringify(live),versions};
+}
+
 export function websiteSettings(actor:Actor,clinicId:string){
-  return clinicAction(actor,clinicId,"website.write",async tx=>{
-    const row=await siteRow(tx);
-    check(row,404,notFound);
-    const live=await liveContent(tx,row);
-    const draft=row.draft?websiteSchema.parse(row.draft):live;
-    const versions=await tx.$queryRaw<{version:number;publishedAt:Date}[]>`SELECT version,published_at AS "publishedAt" FROM site_versions
-      WHERE clinic_id=app_clinic() AND site_id=${row.id}::uuid ORDER BY version DESC LIMIT 20`;
-    if(!versions.length&&row.publishedAt)versions.push({version:row.version,publishedAt:row.publishedAt});
-    return {draft,revision:row.revision,version:row.publishedAt?row.version:null,publishedAt:row.publishedAt,
-      hasDraft:JSON.stringify(draft)!==JSON.stringify(live),versions};
-  });
+  return clinicAction(actor,clinicId,"website.write",readWebsiteSettings);
+}
+
+export function websiteWorkspace(actor:Actor,clinicId:string){
+  return clinicAction(actor,clinicId,"website.write",async (tx,member)=>[
+    await readWebsiteSettings(tx), await readDomainSettings(tx,member),
+  ] as const);
 }
 
 export async function draftWebsite(tx:Transaction){

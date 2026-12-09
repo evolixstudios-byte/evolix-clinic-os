@@ -2,6 +2,9 @@
 
 ## Hosted deployment
 
+- Added a loopback-only demo with fictional clinic fixtures and an SMS inbox for booking tests.
+- Rebuilt the platform overview with live registration and status charts, a searchable clinic directory, and clearer clinic password and website setup.
+- Load the website editor and domain settings in one scoped database transaction to reduce connection contention.
 - Added an expiring one-time activation code so the first platform owner can set their password on the platform admin site.
 - Set a 7-character minimum for platform owner setup and sign-in. Clinic accounts require 12 characters.
 - Added a Cloudflare Workers gateway for Render-backed ClinicOS installs, secure cookies on public sign-in hosts, and a PostgreSQL readiness check for Render.

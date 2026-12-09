@@ -20,6 +20,7 @@
     "typecheck": "tsc --project tsconfig.clinicos.json",
     "test:clinicos": "vitest run tests-clinicos --exclude **/*.e2e.ts",
     "e2e": "node --import tsx tests-clinicos/run-e2e.ts",
+    "clinicos:demo": "node --import tsx tests-clinicos/run-e2e.ts --demo",
     "clinicos:db": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/migrate.ts",
     "clinicos:admin": "node --env-file-if-exists=.env.clinicos --import tsx packages/db/scripts/admin.ts",
     "clinicos:owner-code": "node --import tsx packages/db/scripts/owner-code.ts",

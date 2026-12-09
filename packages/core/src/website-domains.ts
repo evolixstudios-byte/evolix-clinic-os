@@ -46,17 +46,19 @@ function canManage(member:Member){
   return member.permissions.includes("settings.write")&&member.branchIds.length===0;
 }
 
+export async function readDomainSettings(tx:Transaction,member:Member){
+  const domains=await tx.$queryRaw<Domain[]>`SELECT host,type,is_primary AS "primary" FROM clinic_domains
+    WHERE clinic_id=app_clinic() AND verified_at IS NOT NULL ORDER BY is_primary DESC,type DESC,host`;
+  const allowed=await planAllows(tx);
+  const editable=canManage(member);
+  const claims=editable&&allowed?await tx.$queryRaw<Claim[]>`SELECT host,token,expires_at AS "expiresAt" FROM clinic_domain_claims
+    WHERE clinic_id=app_clinic() AND expires_at>now() ORDER BY host`:[];
+  return {domains,claims:claims.map(claim=>({host:claim.host,expiresAt:claim.expiresAt,name:ownershipName(claim.host),value:ownershipValue(claim.token)})),
+    editable,allowed,...ingress()};
+}
+
 export function domainSettings(actor:Actor,clinicId:string){
-  return clinicAction(actor,clinicId,"website.write",async(tx,member)=>{
-    const domains=await tx.$queryRaw<Domain[]>`SELECT host,type,is_primary AS "primary" FROM clinic_domains
-      WHERE clinic_id=app_clinic() AND verified_at IS NOT NULL ORDER BY is_primary DESC,type DESC,host`;
-    const allowed=await planAllows(tx);
-    const editable=canManage(member);
-    const claims=editable&&allowed?await tx.$queryRaw<Claim[]>`SELECT host,token,expires_at AS "expiresAt" FROM clinic_domain_claims
-      WHERE clinic_id=app_clinic() AND expires_at>now() ORDER BY host`:[];
-    return {domains,claims:claims.map(claim=>({host:claim.host,expiresAt:claim.expiresAt,name:ownershipName(claim.host),value:ownershipValue(claim.token)})),
-      editable,allowed,...ingress()};
-  });
+  return clinicAction(actor,clinicId,"website.write",readDomainSettings);
 }
 
 export function beginDomainClaim(actor:Actor,clinicId:string,input:unknown){

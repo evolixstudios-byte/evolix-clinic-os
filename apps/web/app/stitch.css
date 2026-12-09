@@ -14,6 +14,22 @@
 }
 
 @media screen {
+  .login.account-access {
+    --primary:#07645e;
+    --primary-dark:#064e4a;
+    --focus:#07645e;
+    color:#172329;
+    background:#eff4f4;
+  }
+  .account-access-inner { width:min(100%,422px); display:grid; gap:18px; margin:auto }
+  .account-access-inner>.brand { justify-self:center; font-size:22px }
+  .account-access-card { display:grid; gap:12px; min-width:0; padding:clamp(17px,5vw,28px); border:1px solid #dce5e6; border-radius:12px; background:#fff }
+  .account-access-card h1 { font-size:clamp(24px,5vw,28px); letter-spacing:-.035em }
+  .account-access-card .action-form { margin:0 }
+  .account-access-card .action-form>.button { min-height:44px; width:100% }
+  .account-access-card>a { color:#07645e; justify-self:start }
+  .account-access-card input[type=password]::-ms-reveal { display:none }
+
   /* ClinicOS Dashboard */
   :is(.shell,.login,.staff-invoice) {
     --ink:#0f172a; --muted:#526278; --line:#e2e8f0; --paper:#fff;

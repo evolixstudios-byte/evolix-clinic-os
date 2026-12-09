@@ -10,9 +10,9 @@ export async function callClinic<T>(action:string,data:unknown,clinicId?:string)
   if(!response.ok) throw new Error(result.error??"The request was unsuccessful.");
   return result;
 }
-export function ActionForm({action,clinicId,children,submit="Save",booleans=[],numbers=[],lists=[],reset=false,goTo,inline=false}:{
+export function ActionForm({action,clinicId,children,submit="Save",success="Saved.",booleans=[],numbers=[],lists=[],reset=false,onReset,goTo,inline=false}:{
   action:string; clinicId?:string; children:ReactNode; submit?:string; booleans?:string[]; numbers?:string[]; lists?:string[];
-  reset?:boolean; goTo?:string; inline?:boolean;
+  reset?:boolean; onReset?:()=>void; goTo?:string; inline?:boolean; success?:string;
 }) {
   const router=useRouter();
   const [busy,setBusy]=useState(false);
@@ -30,22 +30,23 @@ export function ActionForm({action,clinicId,children,submit="Save",booleans=[],n
       await callClinic(action,data,clinicId);
       if(goTo) router.push(goTo);
       if(reset) form.reset();
-      setStatus({error:false,message:"Saved."});
+      setStatus({error:false,message:success});
       router.refresh();
     }catch(error){setStatus({error:true,message:error instanceof Error?error.message:"Try again."});}
     finally{setBusy(false);}
   }
-  return <form method="post" onSubmit={send} className={inline?"inline-action":"action-form"}>
+  return <form method="post" onSubmit={send} onReset={onReset} className={inline?"inline-action":"action-form"}>
     {children}
     <button className={inline?"button quiet small":"button primary"} type="submit" disabled={busy}>{busy?"Saving…":submit}</button>
     {status&&<span className={status.error?"notice error":"notice success"} role={status.error?"alert":"status"}>{status.message}</span>}
   </form>;
 }
-export function Dialog({title,trigger,children,drawer=false}:{title:string;trigger:string;children:ReactNode;drawer?:boolean}) {
+export function Dialog({title,trigger,children,drawer=false,icon}:{title:string;trigger:string;children:ReactNode;drawer?:boolean;icon?:ReactNode}) {
   const dialog=useRef<HTMLDialogElement>(null);
   return <>
-    <button type="button" className="button primary" onClick={()=>dialog.current?.showModal()}>{trigger}</button>
-    <dialog ref={dialog} className={drawer?"dialog dialog-drawer":"dialog"} aria-label={title}>
+    <button type="button" className="button primary" onClick={()=>dialog.current?.showModal()}>{icon}{trigger}</button>
+    <dialog ref={dialog} className={drawer?"dialog dialog-drawer":"dialog"} aria-label={title}
+      onClose={event=>event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach(input=>input.value="")}>
       <div className="dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label="Close" onClick={()=>dialog.current?.close()}><X size={20}/></button></div>
       {children}
     </dialog>

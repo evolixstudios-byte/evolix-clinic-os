@@ -1,17 +1,12 @@
 import { accountPasswordMax, ownerActivationAvailable, platformOwnerPasswordMin } from "@clinicos/core";
 import { ActionForm } from "../../../components/actions";
-import { Brand } from "../../../components/ui";
+import { AccountAccess } from "../../../components/sign-in";
 
 export const metadata = { title: "Activate platform owner" };
 export const dynamic = "force-dynamic";
 
 export default function Page() {
-  return <main id="main" className="login"><div className="login-inner">
-    <section className="login-info"><Brand/><div><p className="overline">Platform administration</p>
-      <h1>Set up your account</h1><p>Activate the first ClinicOS platform owner.</p></div>
-    </section>
-    <section className="login-form">
-      <h2>Activate platform owner</h2>
+  return <AccountAccess title="Activate platform owner">
       {ownerActivationAvailable() ? <>
         <p>Enter your email and one-time code, then choose the password you’ll use to sign in.</p>
         <ActionForm action="owner.activate" submit="Activate account" goTo="/sign-in?activated=1" reset>
@@ -23,6 +18,5 @@ export default function Page() {
         </ActionForm>
       </> : <p>There’s no active invitation. Use platform sign-in if your account is already set up.</p>}
       <a href="/sign-in">Back to sign in</a>
-    </section>
-  </div></main>;
+  </AccountAccess>;
 }

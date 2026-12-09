@@ -96,4 +96,6 @@
 
 - An operator issues the first platform owner's invitation from a trusted terminal and configures the code digest, recipient, and expiry on the web service. Redemption requires the platform host and serializes with the existing bootstrap operation. Creating the owner and recording the activation in the platform audit log happen in one transaction. The owner chooses their password during redemption.
 - Platform owner activation, bootstrapping, and sign-in require a password of at least 7 characters. Clinic accounts require at least 12 characters. Either password can consist of letters alone.
+- The hands-on demo reuses browser fixtures and binds to loopback. Its database and Redis queue namespace are disposable. Texts go to a local test inbox and external payments are disabled.
+- Platform charts use clinic registration and status data available to platform owners. The platform directory labels clinic hostnames as reserved because publication and Cloudflare routing require their own setup. Clinic owner password fields clear when the onboarding drawer closes.
 

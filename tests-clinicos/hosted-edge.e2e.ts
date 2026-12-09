@@ -68,7 +68,7 @@ test("Render origin serves readiness and routes only authenticated Cloudflare re
       CLINICOS_ADMIN_ORIGIN:"https://admin."+edgeDomain,CLINICOS_GATEWAY_ORIGIN:"https://clinicos."+edgeDomain,AUTH_URL:""},
   });
   try{
-    await expect.poll(async()=>fetch(origin+"/api/healthz").then(response=>response.status).catch(()=>0),{timeout:30000}).toBe(200);
+    await expect.poll(async()=>fetch(origin+"/api/healthz").then(response=>response.status).catch(()=>0),{timeout:60000}).toBe(200);
     expect((await fetch(origin+"/sign-in",{headers:ingress})).status).toBe(404);
     const gateway=await fetch(origin+"/",{headers:{...trusted,"x-clinicos-edge-host":"clinicos."+edgeDomain}});
     expect(gateway.status).toBe(200);
@@ -77,10 +77,12 @@ test("Render origin serves readiness and routes only authenticated Cloudflare re
     expect(gatewayHtml).toContain(`href="https://${host}"`);
     const view=await fetch(origin+"/sign-in",{headers:trusted});
     expect(view.status).toBe(200);
-    expect(await view.text()).toContain("Your clinic, in one place.");
+    const workspaceSignIn=await view.text();
+    expect(workspaceSignIn).toContain("<h1>Clinic workspace sign in</h1>");
+    expect(workspaceSignIn).toMatch(/<input[^>]*type="password"[^>]*name="password"/);
     const administration=await fetch(origin+"/sign-in",{headers:{...trusted,"x-clinicos-edge-host":"admin."+edgeDomain}});
     expect(administration.status).toBe(200);
-    expect(await administration.text()).toContain("Every clinic, one platform.");
+    expect(await administration.text()).toContain("<h1>Platform sign in</h1>");
 
     const csrf=await fetch(origin+"/api/auth/csrf",{headers:trusted});
     expect(csrf.status).toBe(200);

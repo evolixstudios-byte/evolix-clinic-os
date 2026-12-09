@@ -5,7 +5,8 @@ import { revokeSession,signInAccount } from "@clinicos/core";
 declare module "next-auth" { interface Session { sessionId?:string } }
 
 export const {handlers,auth,signIn,signOut}=NextAuth({
-  ...(process.env.CLINICOS_EDGE_KEY?{trustHost:true,useSecureCookies:true}:{}),
+  trustHost:process.env.CLINICOS_EDGE_KEY||process.env.AUTH_TRUST_HOST==="true"?true:undefined,
+  ...(process.env.CLINICOS_EDGE_KEY?{useSecureCookies:true}:{}),
   session:{strategy:"jwt",maxAge:8*3600},
   providers:[Credentials({
     credentials:{email:{label:"Email",type:"email"},password:{label:"Password",type:"password"}},

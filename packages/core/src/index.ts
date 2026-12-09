@@ -31,7 +31,7 @@ export {requestPhoneCode} from "./phone-verification";
 export {portalSessionSeconds,signInPatient,signOutPatient} from "./portal-access";
 export {patientHome,patientInvoice,patientPrescription} from "./patient-portal";
 export {closeClinicCheckout,onlinePaymentsEnabled,patientCheckout,processPaymentWebhook} from "./online-payments";
-export {publishWebsite,restoreWebsiteDraft,saveWebsiteDraft,websiteSettings} from "./website";
+export {publishWebsite,restoreWebsiteDraft,saveWebsiteDraft,websiteSettings,websiteWorkspace} from "./website";
 export {beginDomainClaim,changeDomain,domainSettings,normalizeDomain,verifyDomainClaim} from "./website-domains";
 export {sectionKinds,type WebsiteContent,type WebsiteSection} from "./website-schema";
 export {captureLead,listLeads,updateLead,leadStates} from "./leads";
@@ -97,8 +97,11 @@ export async function listMemberships(actor: Actor) {
 export function platformDirectory(actor: Actor) {
   check(actor.platformRole === "platform_owner", 403, "Platform owner access is required.");
   return withScope({userId: actor.id}, async (tx) => ({
-    clinics: await tx.$queryRaw<(Clinic & {plan: string})[]>`SELECT c.id,c.slug,c.name,c.timezone,c.currency,c.status,p.name AS plan FROM clinics c JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC`,
-    plans: await tx.plan.findMany({orderBy: {key:"asc"}, select:{key:true,name:true}}),
+    clinics: await tx.$queryRaw<(Clinic & {plan: string; specialty: string; createdAt: Date})[]>`
+      SELECT c.id,c.slug,c.name,c.timezone,c.currency,c.status,p.name AS plan,
+        c.specialty_primary AS specialty,c.created_at AS "createdAt"
+      FROM clinics c JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC`,
+    plans: await tx.plan.findMany({orderBy: {key:"asc"}, select:{key:true,name:true,allowedModules:true}}),
   }));
 }
 const clinicInput = z.object({ name: label, slug, timezone, plan: z.enum(["starter", "pro"]), pack: z.enum(packKeys), ownerName: label, ownerEmail: email, ownerPassword: password });

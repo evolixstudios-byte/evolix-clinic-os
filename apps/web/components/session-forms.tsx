@@ -8,14 +8,19 @@ export function LoginForm(){
   const [error,setError]=useState("");
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    const data=new FormData(event.currentTarget);
+    const form=event.currentTarget;
+    const data=new FormData(form);
     setBusy(true);setError("");
     try{
       const result=await authenticate("credentials",{email:String(data.get("email")),password:String(data.get("password")),redirect:false,redirectTo:window.location.origin+"/"});
       if(!result?.ok||result.error){setError("Check your email and password and try again.");return;}
       window.location.assign(window.location.origin+"/");
     }catch{setError("Sign-in is unavailable. Try again.");}
-    finally{setBusy(false);}
+    finally{
+      const password=form.elements.namedItem("password");
+      if(password instanceof HTMLInputElement)password.value="";
+      setBusy(false);
+    }
   }
   return <form method="post" onSubmit={submit} className="action-form">
     <label className="field"><span>Email address</span><input name="email" type="email" autoComplete="username" required/></label>

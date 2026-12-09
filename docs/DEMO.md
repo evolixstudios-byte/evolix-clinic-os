@@ -4,6 +4,8 @@ The accounts, clinic names, and screenshots in this document are browser-test fi
 
 The disposable browser suite serves platform administration, the staff workspace, and the fixture websites on port `3041`. It starts and stops these surfaces as part of `pnpm e2e`.
 
+For a hands-on demo on Windows, run `.\scripts\Start-ClinicOS-Demo.ps1` with local PostgreSQL and Redis running, then choose a password in the masked prompt. The command starts [City Care's booking website](http://city-care.localhost:3042), the [clinic workspace](http://app.localhost:3042/sign-in), and [platform administration](http://admin.localhost:3042/sign-in). Use the password you chose for the sample admin, owner, receptionist, doctor, and billing desk accounts below. Refresh the [test SMS inbox](http://127.0.0.1:56481/inbox) to read booking codes. Use a fictional patient and record pretend payments in Billing. Press Ctrl+C to stop the demo and discard its database. To run alongside an existing demo, set `CLINICOS_DEMO_PORT` and `CLINICOS_DEMO_SMS_PORT` to unused local ports before launching.
+
 ## Onboard two clinics
 
 1. In Platform administration, sign in as `admin@clinicos.test`. Select **Create clinic**, choose General practice, and enter the owner details. Use two separate owner emails when creating two clinics.

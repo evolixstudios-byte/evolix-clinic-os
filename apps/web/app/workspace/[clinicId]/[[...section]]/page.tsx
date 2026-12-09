@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Activity,CalendarDays,ClipboardList,Globe,Users,Wallet } from "lucide-react";
-import { ClinicError,domainSettings,formSettings,recallSettings,websiteSettings,workspace,permissionSets } from "@clinicos/core";
+import { ClinicError,formSettings,recallSettings,websiteWorkspace,workspace,permissionSets } from "@clinicos/core";
 import { requireActor } from "../../../../lib/session";
 import { dashboardOrigin,publicOrigin } from "../../../../lib/hosts";
 import { localDate } from "../../../../lib/site";
@@ -131,7 +131,7 @@ export default async function Page({params,searchParams}:{params:Promise<{clinic
  catch(error){if(error instanceof ClinicError&&error.status===403)notFound();throw error;}
  if(selected.permission&&!work.permissions.includes(selected.permission))notFound();
  const clinicalSettings=path==="settings"?await Promise.all([formSettings(actor,clinicId),recallSettings(actor,clinicId)]):null;
- const website=path==="website"?await Promise.all([websiteSettings(actor,clinicId),domainSettings(actor,clinicId)]):null;
+ const website=path==="website"?await websiteWorkspace(actor,clinicId):null;
  const operations=await (async()=>{
    try{
      switch(path){

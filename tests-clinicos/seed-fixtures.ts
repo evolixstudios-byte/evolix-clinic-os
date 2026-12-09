@@ -8,7 +8,7 @@ const password=process.env.CLINICOS_TEST_PASSWORD;
 const domain=process.env.CLINICOS_DOMAIN??"localhost";
 const migration=URL.parse(database??"");
 const runtime=URL.parse(process.env.CLINICOS_DATABASE_URL??"");
-if(!database||!password||password.length<16||domain!=="localhost"||!migration||!runtime||migration.pathname!==runtime.pathname||
+if(!database||!password||password.length<12||domain!=="localhost"||!migration||!runtime||migration.pathname!==runtime.pathname||
   !/^\/clinicos_e2e_[a-f0-9]{10}$/.test(runtime.pathname)||[migration,runtime].some(url=>!["localhost","127.0.0.1"].includes(url.hostname))) {
   throw new Error("Clinic fixtures require a disposable browser-test database.");
 }
